@@ -112,7 +112,7 @@ else
 fi
 
 # --- 6. Copy deploy scripts and services over and enable services and start ---
-for f in deploy-binary deploy-image; do
+for f in deploy-binary deploy-image; wait-for-internet; do
     if [[ -e "/usr/local/bin/$f" ]]; then
         # Don't clobber a real binary the version tracker may have deployed
         echo "/usr/local/bin/$f already exists, skipping."
