@@ -1,0 +1,22 @@
+[Unit]
+Description=sophie-matrix-rgb service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/sophie-matrix-rgb \
+    -s /var/lib/sophie-matrix/config.json \
+    -c https://lerchl.github.io/sophie-matrix-spotify-relay/callback \
+    -f http://sophies-matrix.local \
+    --led-rows 64 \
+    --led-cols 64 \
+    --led-chain 1 \
+    --led-slowdown-gpio=4 \
+    --led-pwm-bits=11 \
+    --led-pwm-lsb-nanoseconds=130 \
+    --led-pwm-dither-bits=1
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
