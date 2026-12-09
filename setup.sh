@@ -126,13 +126,8 @@ fi
 
 # --- 7. Copy deploy scripts and services over and enable services and start ---
 for f in deploy-binary deploy-image wait-for-internet; do
-    if [[ -e "/usr/local/bin/$f" ]]; then
-        # Don't clobber a real binary the version tracker may have deployed
-        echo "/usr/local/bin/$f already exists, skipping."
-    else
-        install -m 755 "$SCRIPT_DIR/$f" "/usr/local/bin/$f"
-        echo "Installed /usr/local/bin/$f."
-    fi
+    install -m 755 "$SCRIPT_DIR/$f.sh" "/usr/local/bin/$f"
+    echo "Installed /usr/local/bin/$f."
 done
 
 UNITS_CHANGED=0
