@@ -125,7 +125,7 @@ else
 fi
 
 # --- 7. Copy deploy scripts and services over and enable services and start ---
-for f in deploy-binary deploy-image; wait-for-internet; do
+for f in deploy-binary deploy-image wait-for-internet; do
     if [[ -e "/usr/local/bin/$f" ]]; then
         # Don't clobber a real binary the version tracker may have deployed
         echo "/usr/local/bin/$f already exists, skipping."
@@ -136,7 +136,7 @@ for f in deploy-binary deploy-image; wait-for-internet; do
 done
 
 UNITS_CHANGED=0
-for u in sophie-matrix-rgb.service sophie-matrix-ui.service; version-tracker.service; do
+for u in sophie-matrix-rgb.service sophie-matrix-ui.service version-tracker.service; do
     if cmp -s "$SCRIPT_DIR/$u" "/etc/systemd/system/$u"; then
         echo "/etc/systemd/system/$u is up to date."
     else
