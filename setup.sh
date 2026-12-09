@@ -63,7 +63,20 @@ mkdir -p "$DATA_DIR"
 chown -R daemon:daemon "$DATA_DIR"
 echo "$DATA_DIR ready (owner daemon:daemon)."
 
-# --- 4. Polkit rule: allow power-off ---
+# --- 4. Version tracker config ---
+VERSION_TRACKER_CONFIG_DIR="/etc/version-tracker"
+VERSION_TRACKER_CONFIG_SRC="$SCRIPT_DIR/version-tracker-config.toml"
+VERSION_TRACKER_CONFIG="$VERSION_TRACKER_CONFIG_DIR/services.toml"
+
+mkdir -p "$VERSION_TRACKER_CONFIG_DIR"
+if cmp -s "$VERSION_TRACKER_CONFIG_SRC" "$VERSION_TRACKER_CONFIG"; then
+    echo "$VERSION_TRACKER_CONFIG is up to date."
+else
+    install -m 644 -o root -g root "$VERSION_TRACKER_CONFIG_SRC" "$VERSION_TRACKER_CONFIG"
+    echo "Installed $VERSION_TRACKER_CONFIG."
+fi
+
+# --- 5. Polkit rule: allow power-off ---
 POLKIT_SRC="$SCRIPT_DIR/50-sophie-matrix-shutdown.rules"
 POLKIT_RULE="/etc/polkit-1/rules.d/50-sophie-matrix-shutdown.rules"
 
@@ -75,7 +88,7 @@ else
     echo "Installed $POLKIT_RULE."
 fi
 
-# --- 5. SSH access with a generated password ---
+# --- 6. SSH access with a generated password ---
 SSH_USER="${SSH_USER:-${SUDO_USER:-pi}}"
 PW_MARKER="$DATA_DIR/.ssh-password-set"
 
@@ -111,7 +124,7 @@ else
     echo "Set a new SSH password for '$SSH_USER'."
 fi
 
-# --- 6. Copy deploy scripts and services over and enable services and start ---
+# --- 7. Copy deploy scripts and services over and enable services and start ---
 for f in deploy-binary deploy-image; wait-for-internet; do
     if [[ -e "/usr/local/bin/$f" ]]; then
         # Don't clobber a real binary the version tracker may have deployed
@@ -123,7 +136,7 @@ for f in deploy-binary deploy-image; wait-for-internet; do
 done
 
 UNITS_CHANGED=0
-for u in sophie-matrix-rgb.service sophie-matrix-ui.service; do
+for u in sophie-matrix-rgb.service sophie-matrix-ui.service; version-tracker.service; do
     if cmp -s "$SCRIPT_DIR/$u" "/etc/systemd/system/$u"; then
         echo "/etc/systemd/system/$u is up to date."
     else
@@ -137,10 +150,11 @@ if [[ $UNITS_CHANGED -eq 1 ]]; then
     systemctl daemon-reload
 fi
 # enable is a no-op if already enabled
-systemctl enable sophie-matrix-rgb.service sophie-matrix-ui.service
+systemctl enable sophie-matrix-rgb.service sophie-matrix-ui.service version-tracker.service
 
 deploy-binary sophie-matrix-rgb
 deploy-image sophie-matrix-ui
+deploy-binary version-tracker 1
 
 echo "Done."
 if [[ $REBOOT_NEEDED -eq 1 ]]; then
@@ -157,7 +171,7 @@ if [[ -n "$NEW_PASSWORD" ]]; then
     echo
 fi
 
-# --- 7. Clean up: remove this script's folder (only reached if everything above succeeded) ---
+# --- 8. Clean up: remove this script's folder (only reached if everything above succeeded) ---
 # set -e guarantees we only get here when every step worked.
 CLEANUP_DIR="$(realpath "$SCRIPT_DIR")"
 

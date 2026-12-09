@@ -1,0 +1,10 @@
+[services.sophie-matrix-rgb]
+url = "https://github.com/lerchl/sophie-matrix-rgb"
+package_type = "binary"
+install_dir = "/usr/local/bin"
+
+[services.sophie-matrix-ui]
+url = "https://github.com/lerchl/sophie-matrix-ui"
+package_type = "image"
+asset_name  = "sophie-matrix-ui"
+image = "ghcr.io/lerchl/sophie-matrix-ui"
