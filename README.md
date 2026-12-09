@@ -1,6 +1,6 @@
 # Sophie Matrix Setup
 
-Setup is idempotent and will remove the clone repo after success.
+Setup is idempotent and will remove the cloned repo after success.
 
 ```sh
 git clone https://github.com/lerchl/sophie-matrix-setup.git && sudo ./sophie-matrix-setup/setup.sh
